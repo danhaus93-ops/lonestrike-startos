@@ -1,0 +1,56 @@
+name: Test release
+
+# Puts the .s9pk files that CI built for pull request #1 on a draft
+# pre-release. Publishing the draft (a person, on GitHub) creates its tag and
+# makes the files public, so StartOS testers can download them without a
+# GitHub login. Runs on pushes to test-build-* branches only.
+on:
+  push:
+    branches:
+      - 'test-build-*'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download the pull request build
+        uses: actions/download-artifact@v8
+        with:
+          run-id: 49358027805
+          github-token: ${{ github.token }}
+          pattern: 'lonestrike_*.s9pk'
+          merge-multiple: true
+          path: dist
+
+      - name: Check the files against the build's checksums
+        run: |
+          set -euo pipefail
+          cp .github/test-release/SHA256SUMS dist/
+          cd dist
+          ls -l
+          sha256sum --check --strict SHA256SUMS
+
+      - name: Make the draft pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: test-3.9.4-1
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "A release for $TAG already exists; leaving it alone."
+            exit 1
+          fi
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "LoneStrike 3.9.4 for StartOS (test build 1)" \
+            --notes-file .github/test-release/NOTES.md \
+            dist/lonestrike_x86_64.s9pk dist/lonestrike_aarch64.s9pk
