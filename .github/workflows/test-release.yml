@@ -1,0 +1,67 @@
+name: Test release
+
+# Builds the package for both architectures and puts it on a pre-release, so
+# StartOS testers can download it without a GitHub login. Runs on pushes to
+# test-build-* branches only.
+on:
+  push:
+    branches:
+      - 'test-build-*'
+
+permissions: {}
+
+concurrency:
+  group: test-release-${{ github.ref }}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    uses: Start9Labs/start-technologies/.github/workflows/build.yml@master
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Fetch the two packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: 'lonestrike_*.s9pk'
+          merge-multiple: true
+          path: dist
+
+      - name: Make the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n "s/.*version: '\([0-9.]*\):[0-9]*'.*/\1/p" startos/versions/current.ts)
+          BUILD=${GITHUB_REF_NAME#test-build-}
+          TAG="test-$VERSION-1"
+          cd dist
+          ls -l
+          # both files, whole, and nothing else
+          test "$(ls | sort | tr '\n' ' ')" = 'lonestrike_aarch64.s9pk lonestrike_x86_64.s9pk '
+          for f in *; do test "$(stat -c %s "$f")" -gt 80000000; done
+          {
+            cat ../.github/test-release/NOTES.md
+            printf '\n### Checksums (SHA-256)\n```\n'
+            sha256sum lonestrike_x86_64.s9pk lonestrike_aarch64.s9pk
+            printf '```\n\nBuilt by CI from commit %s.\n' "${GITHUB_SHA:0:7}"
+          } > ../notes.md
+          cat ../notes.md
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "A release for $TAG already exists; leaving it alone."
+            exit 1
+          fi
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "LoneStrike $VERSION for StartOS (test build $BUILD)" \
+            --notes-file ../notes.md \
+            lonestrike_x86_64.s9pk lonestrike_aarch64.s9pk
