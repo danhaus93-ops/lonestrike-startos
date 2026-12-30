@@ -2,7 +2,8 @@
 
 ## Documentation
 
-- [LoneStrike README](https://github.com/danhaus93-ops/solostrike-umbrel/blob/main/README.md) — features, ports, supported miners and the FAQ. It is written for Umbrel: on StartOS the ports are the ones StartOS shows, and there is no app password from Umbrel (see below).
+- [LoneStrike manual](https://danhaus93-ops.github.io/solostrike-umbrel/) — every card and every setting with pictures, as a PDF for phones or computers. The dashboard also links it in its settings.
+- [LoneStrike README](https://github.com/danhaus93-ops/solostrike-umbrel/blob/main/README.md) — features, ports, supported miners and the FAQ. Both are written for Umbrel: on StartOS the ports are the ones StartOS shows, and there is no app password from Umbrel (see below).
 
 ## What you get on StartOS
 

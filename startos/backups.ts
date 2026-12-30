@@ -6,7 +6,7 @@ const hex = '[0-9a-f]'
 /**
  * Everything but ckpool's per-block share logs and its main log. Those are
  * large, the dashboard reads only the last two hours of them, and the janitor
- * deletes them after a week anyway. What a restore brings back: the dashboard's
+ * deletes them after six hours anyway. What a restore brings back: the dashboard's
  * settings, API key and history, ckpool's config and Stratum V2 keys, its
  * pool and per-user stats, and the dashboard password.
  */

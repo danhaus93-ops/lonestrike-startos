@@ -20,7 +20,7 @@ export const manifest = setupManifest({
     ckpool: {
       source: {
         dockerTag:
-          'ghcr.io/danhaus93-ops/lonestrike-ckpool:v1.2.0-216-c6650dd-r6@sha256:1b5d99c9ad80f697f21fcfd89e4222481c02fbcddc55eaf473732be7c3c9de0c',
+          'ghcr.io/danhaus93-ops/lonestrike-ckpool:v1.9.2-c7f288b-r14@sha256:5943bc6acaad97c3ac5e18c06341ec591256a1c13d8c21dd6fc8db71f2e109be',
       },
       arch: ['x86_64', 'aarch64'],
     },
@@ -28,7 +28,7 @@ export const manifest = setupManifest({
     api: {
       source: {
         dockerTag:
-          'ghcr.io/danhaus93-ops/solostrike-api:v3.9.4@sha256:27452f6035026c701ae02b4fd944c0608cd38146d35687b42ddee1e511a29b04',
+          'ghcr.io/danhaus93-ops/solostrike-api:v3.9.63@sha256:34812e8d17f5d1b402f50918aa2b54b4d55c8007ddee4e08a479cb354375993a',
       },
       arch: ['x86_64', 'aarch64'],
     },
@@ -36,7 +36,7 @@ export const manifest = setupManifest({
     ui: {
       source: {
         dockerTag:
-          'ghcr.io/danhaus93-ops/solostrike-ui:v3.9.4@sha256:a26c5f128cda0ec479e097a07f739a58d075e6179712f63ee4706b34bf99a9c3',
+          'ghcr.io/danhaus93-ops/solostrike-ui:v3.9.63@sha256:fe279958ddbdc2588f97109b3cdb43a536775f2e3cc048628579c12e79c1a0a3',
       },
       arch: ['x86_64', 'aarch64'],
     },

@@ -39,10 +39,10 @@ The package runs upstream's own images, unmodified and pinned by digest, for x86
 | `chown` (oneshot) | `solostrike-api` | Creates the data folders and hands anything not owned by UID 1000 to it | root |
 | `ckpool` | `lonestrike-ckpool` | The image's entrypoint: clears ckpool's sockets in `/tmp`, then `ckpool --btcsolo --log-shares --config /etc/ckpool/ckpool.conf` | 1000 |
 | `api` | `solostrike-api` | `node src/server.js` in `/app`, listening on 127.0.0.1:3001 only | 1000 |
-| `janitor` | `solostrike-api` | Upstream's hourly share-log cleanup script (`sh -c`), unchanged | 1000 |
+| `janitor` | `solostrike-api` | Upstream's share-log cleanup script, every 15 minutes (`sh -c`), unchanged | 1000 |
 | `ui` | `solostrike-ui` | `nginx -g 'daemon off;'` on 8080, serving the dashboard and proxying `/api/` to the API | 101 |
 
-The UI image normally renders its nginx config from a template at container start. The package bypasses that entrypoint and renders the same template itself, with the API at 127.0.0.1. All subcontainers share one network namespace, so the API, the stratum checks and nginx reach each other on loopback.
+The UI image normally renders its nginx config from a template at container start. The package bypasses that entrypoint and renders the same template itself (`startos/nginx.ts`), with the API at 127.0.0.1 and `LS_COIN=btc`. ckpool gets the same `MALLOC_*` settings as on Umbrel, so it hands freed memory back. All subcontainers share one network namespace, so the API, the stratum checks and nginx reach each other on loopback.
 
 ## Volume and Data Layout
 
@@ -111,7 +111,7 @@ The API's own check (`api`, port 3001 on loopback) is not shown. The dashboard's
 
 ## Backups and Restore
 
-Backups hold both volumes, except ckpool's per-block share-log folders and `ckpool.log`: those are large, the dashboard reads only their last two hours, and the janitor deletes them after a week. A restore brings back the dashboard's settings, API key and history, ckpool's config and Stratum V2 keys (so SV2 miners keep the same pool key), its pool and per-user stats, and the dashboard password.
+Backups hold both volumes, except ckpool's per-block share-log folders and `ckpool.log`: those are large, the dashboard reads only their last two hours, and the janitor deletes them after six hours. A restore brings back the dashboard's settings, API key and history, ckpool's config and Stratum V2 keys (so SV2 miners keep the same pool key), its pool and per-user stats, and the dashboard password.
 
 ## Limitations and Differences
 

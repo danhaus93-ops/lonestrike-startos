@@ -14,6 +14,8 @@ import { ckpoolConf, listenUrls, sv2ListenUrls } from './fileModels/ckpool.conf'
 import { configJson } from './fileModels/config.json'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
+import { janitorScript } from './janitor'
+import { renderNginxConfig } from './nginx'
 import { sdk } from './sdk'
 import {
   apiConfigDir,
@@ -43,34 +45,6 @@ import {
   uiPort,
   updateInterval,
 } from './utils'
-
-// The share-log janitor, as on Umbrel. ckpool deletes none of its files: a
-// .workinfo per block template (about 1 GB a day, read by nothing) and a
-// .sharelog per template that got shares, one folder per block. Hourly, this
-// removes .workinfo files older than an hour and block folders untouched for
-// KEEP_DAYS days (the dashboard reads the last two hours), and empties
-// ckpool.log past LOG_MAX_MB. Only folders named like a block (8 hex digits)
-// are touched, never ckpool's pool/ and users/ stats.
-const janitorScript = `
-trap 'exit 0' TERM INT
-L=${ckpoolLogDir}
-B='[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
-echo "[janitor] keeping $KEEP_DAYS days of share logs, an hour of workinfo files, ckpool.log up to $LOG_MAX_MB MB"
-while :; do
-  w=$(find "$L" -mindepth 2 -maxdepth 2 -path "$L/$B/*" -type f -name '*.workinfo' -mmin +60 -print -exec rm -f {} + | wc -l)
-  [ "$w" -gt 0 ] && echo "[janitor] removed $w workinfo files older than an hour"
-  n=0
-  for d in $(find "$L" -mindepth 1 -maxdepth 1 -type d -name "$B" -mtime +"$KEEP_DAYS"); do
-    find "$d" -type f -exec rm -f {} + && rmdir "$d" && n=$((n + 1))
-  done
-  [ "$n" -gt 0 ] && echo "[janitor] removed $n block folders older than $KEEP_DAYS days"
-  if [ -f "$L/ckpool.log" ] && [ "$(stat -c %s "$L/ckpool.log")" -gt $((LOG_MAX_MB * 1048576)) ]; then
-    : > "$L/ckpool.log"
-    echo "[janitor] ckpool.log passed $LOG_MAX_MB MB, emptied it"
-  fi
-  sleep 3600 & wait $!
-done
-`
 
 // A Bitcoin address as the dashboard saves it, before ckpool is given it.
 const looksLikeAddress = (a: unknown): a is string =>
@@ -298,7 +272,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   )
   await uiSub.writeFile(
     '/etc/nginx/conf.d/default.conf',
-    template.split('${API_HOST}').join('127.0.0.1'),
+    renderNginxConfig(template),
   )
 
   /**
@@ -354,7 +328,18 @@ chmod 640 /data/${ckpoolConfigSubpath}/ckpool.conf`,
       ),
       // The image's entrypoint clears ckpool's sockets in /tmp, then runs
       // ckpool --btcsolo --log-shares --config /etc/ckpool/ckpool.conf.
-      exec: { command: sdk.useEntrypoint(), sigtermTimeout: 60_000 },
+      exec: {
+        command: sdk.useEntrypoint(),
+        sigtermTimeout: 60_000,
+        // The C library gives freed memory back, as on Umbrel: ckpool gets a
+        // block template of 4 to 5 MB twice a minute, and would otherwise hold
+        // hundreds of MB of old ones.
+        env: {
+          MALLOC_ARENA_MAX: '1',
+          MALLOC_MMAP_THRESHOLD_: '131072',
+          MALLOC_TRIM_THRESHOLD_: '131072',
+        },
+      },
       ready: {
         display: i18n('Stratum Server'),
         gracePeriod: 30_000,
@@ -432,8 +417,8 @@ chmod 640 /data/${ckpoolConfigSubpath}/ckpool.conf`,
         'janitor',
       ),
       exec: {
-        command: ['sh', '-c', janitorScript],
-        env: { KEEP_DAYS: '7', LOG_MAX_MB: '50' },
+        command: ['sh', '-c', janitorScript(ckpoolLogDir)],
+        env: { KEEP_HOURS: '6', WORKINFO_MINUTES: '15', LOG_MAX_MB: '50' },
       },
       ready: {
         display: null,
