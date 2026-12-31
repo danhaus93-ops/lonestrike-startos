@@ -28,7 +28,7 @@ export const manifest = setupManifest({
     api: {
       source: {
         dockerTag:
-          'ghcr.io/danhaus93-ops/solostrike-api:v3.9.68@sha256:0eeef50b9b610d3a0f2174d6092496ecfe40ff91f5545bdaa23db80166707a89',
+          'ghcr.io/danhaus93-ops/solostrike-api:v3.9.70@sha256:0acd388795c0f1daf9e301223e3ebece6bd982d546051595f63b4545aba7f767',
       },
       arch: ['x86_64', 'aarch64'],
     },
@@ -36,7 +36,7 @@ export const manifest = setupManifest({
     ui: {
       source: {
         dockerTag:
-          'ghcr.io/danhaus93-ops/solostrike-ui:v3.9.68@sha256:26f8d4dbcef6cde4dabbb54ea690833aeddcb38e0efe793f9839cea4f52db751',
+          'ghcr.io/danhaus93-ops/solostrike-ui:v3.9.70@sha256:a1576256f9f353764479dc0f24164c9cf306c74ccd2ea5170aeca302517fc841',
       },
       arch: ['x86_64', 'aarch64'],
     },
