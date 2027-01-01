@@ -152,8 +152,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
    * ======================== Addresses ========================
    *
    * The ports StartOS gave each stratum binding (it picks others when a port
-   * is taken, by Public Pool say), and the name miners connect to: the
-   * server's .local name, else its LAN IP. The dashboard shows both.
+   * is taken, by Public Pool say), and the address miners connect to: the
+   * server's IP in the home network, else its .local name. Many miners can't
+   * look up .local names, so the dashboard's setup asked people to type the
+   * IP. The home network is the one the .local name is announced in: a VPN
+   * or a tunnel has private addresses, too, that no miner at home reaches.
    */
   const own = await sdk.host
     .getOwn(effects, mainHostId, (host) => {
@@ -164,18 +167,22 @@ export const main = sdk.setupMain(async ({ effects }) => {
       const addrs =
         host?.bindings[stratumPort]?.interfaces[stratumInterfaceId]?.addressInfo
           ?.nonLocal
-      const name =
-        addrs
-          ?.filter({ kind: 'mdns', predicate: (h) => !h.ssl })
-          .hostnames.map((h) => h.hostname)[0] ??
-        addrs
-          ?.filter({
-            kind: 'ipv4',
-            visibility: 'private',
-            predicate: (h) => !h.ssl,
-          })
-          .hostnames.map((h) => h.hostname)[0] ??
-        null
+      const local = addrs?.filter({
+        kind: 'mdns',
+        predicate: (h) => !h.ssl,
+      }).hostnames[0]
+      const ips =
+        addrs?.filter({
+          kind: 'ipv4',
+          visibility: 'private',
+          predicate: (h) => !h.ssl,
+        }).hostnames ?? []
+      const at = local?.metadata.kind === 'mdns' ? local.metadata.gateways : []
+      const home =
+        ips.find(
+          (h) => h.metadata.kind === 'ipv4' && at.includes(h.metadata.gateway),
+        ) ?? ips[0]
+      const name = home?.hostname ?? local?.hostname ?? null
       return {
         main: port(stratumPort) ?? stratumPort,
         tls: port(stratumPort, true) ?? tlsPreferredPort,
