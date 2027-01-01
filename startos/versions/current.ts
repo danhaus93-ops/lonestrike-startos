@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.9.70:0',
+  version: '3.9.71:0',
   releaseNotes: {
     en_US:
-      'LoneStrike 3.9.70, the same version as on Umbrel: numbers can be typed again on a phone, and an Antminer S19 XP with TNA-OS gets a page made for phones',
+      'LoneStrike 3.9.71, the same version as on Umbrel: the top of the screen says when your Bitcoin node is gone or the pool has stopped, and the card of a rental goes on striking',
     es_ES:
-      'LoneStrike 3.9.70, la misma versión que en Umbrel: se pueden volver a escribir números en el móvil, y un Antminer S19 XP con TNA-OS tiene una página hecha para el móvil',
+      'LoneStrike 3.9.71, la misma versión que en Umbrel: la parte de arriba de la pantalla avisa cuando tu nodo de Bitcoin no responde o el pool se ha parado, y la tarjeta de un alquiler sigue golpeando',
     de_DE:
-      'LoneStrike 3.9.70, dieselbe Version wie auf Umbrel: Zahlen lassen sich am Handy wieder eintippen, und ein Antminer S19 XP mit TNA-OS bekommt eine eigene Seite fürs Handy',
+      'LoneStrike 3.9.71, dieselbe Version wie auf Umbrel: Oben auf dem Bildschirm steht jetzt, wenn dein Bitcoin-Node nicht antwortet oder der Pool steht, und die Karte einer Miete schlägt weiter zu',
     pl_PL:
-      'LoneStrike 3.9.70, ta sama wersja co na Umbrelu: liczby znów można wpisywać na telefonie, a Antminer S19 XP z TNA-OS ma własną stronę na telefon',
+      'LoneStrike 3.9.71, ta sama wersja co na Umbrelu: góra ekranu mówi, kiedy twój węzeł Bitcoina nie odpowiada albo pool stanął, a karta wynajętej mocy dalej uderza',
     fr_FR:
-      'LoneStrike 3.9.70, la même version que sur Umbrel : on peut de nouveau saisir des nombres sur un téléphone, et un Antminer S19 XP sous TNA-OS a sa propre page pour téléphone',
+      'LoneStrike 3.9.71, la même version que sur Umbrel : le haut de l’écran indique quand votre nœud Bitcoin ne répond plus ou que le pool est arrêté, et la carte d’une location continue de frapper',
   },
   migrations: {
     up: async ({ effects }) => {},
